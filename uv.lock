@@ -1488,7 +1488,7 @@ wheels = [
 
 [[package]]
 name = "slurp"
-version = "2026.10.1"
+version = "2026.10.2"
 source = { editable = "." }
 dependencies = [
     { name = "celery", extra = ["redis"] },
