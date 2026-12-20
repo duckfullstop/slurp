@@ -35,6 +35,7 @@ dependencies = [
     "redis-om>=1.1.0",
     "flask-sse>=1.0.0",
     "flask-vite>=0.6.1",
+    "gevent>=26.9.0",
 ]
 
 [project.scripts]

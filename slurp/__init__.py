@@ -1,9 +1,10 @@
+import json
 import os
 import tomllib
 
 from celery import Celery
 from flask import Flask, request, stream_with_context
-from flask_sse import sse
+from flask_sse import Message, sse
 from flask_vite import Vite
 
 from slurp.api import api_blueprint
@@ -64,8 +65,23 @@ def __register_sse_stream(app: Flask) -> None:
         @stream_with_context
         def generator():
             yield ": connected\n\n"
-            for message in sse.messages(channel=channel):
-                yield str(message)
+            # Not sse.messages(): that blocks indefinitely in pubsub.listen(), so a dead client
+            # is never noticed until the next event. Polling with a timeout lets us emit an SSE
+            # comment as a keepalive - proxies don't idle out the stream, and the write to a
+            # closed socket raises, which tears down the generator and frees the connection.
+            pubsub = sse.redis.pubsub()
+            pubsub.subscribe(channel)
+            try:
+                while True:
+                    pubsub_message = pubsub.get_message(
+                        ignore_subscribe_messages=True, timeout=app.config["SSE_KEEPALIVE_SECONDS"]
+                    )
+                    if pubsub_message is None:
+                        yield ": keepalive\n\n"
+                    elif pubsub_message["type"] == "message":
+                        yield str(Message(**json.loads(pubsub_message["data"])))
+            finally:
+                pubsub.close()
 
         return app.response_class(generator(), mimetype="text/event-stream")
 
