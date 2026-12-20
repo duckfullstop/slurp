@@ -3,7 +3,19 @@ import vue from '@vitejs/plugin-vue'
 import vueRouter from 'vue-router/vite'
 import ui from '@nuxt/ui/vite'
 import * as child from 'child_process'
-import packageConfig from './package.json' with {type: 'json'}
+import * as fs from 'fs'
+
+// The application version is set in exactly one place: [project].version in the repository's pyproject.toml.
+// The frontend deliberately has no version of its own (see package.json).
+let appVersion: string
+try {
+  const pyproject = fs.readFileSync(new URL('../pyproject.toml', import.meta.url), 'utf-8')
+  const match = pyproject.match(/^version\s*=\s*"([^"]+)"/m)
+  appVersion = match ? `v${match[1]}` : 'Unknown'
+} catch (e) {
+  console.error(e)
+  appVersion = 'Unknown'
+}
 
 let commitHash: string
 try {
@@ -21,7 +33,7 @@ export default defineConfig({
   },
   define: {
     __APP_COMMIT__: JSON.stringify(commitHash),
-    __APP_VERSION__: JSON.stringify(packageConfig.version ? packageConfig.version : 'Unknown'),
+    __APP_VERSION__: JSON.stringify(appVersion),
   },
   server: {
     proxy: {

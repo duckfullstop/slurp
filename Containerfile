@@ -14,6 +14,9 @@ ENV VITE_APP_NAME="${VITE_APP_NAME}" \
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
+# The frontend reads the application version from the root pyproject.toml (the single source of truth).
+COPY pyproject.toml /app/pyproject.toml
+
 COPY frontend/ ./
 RUN pnpm build
 
