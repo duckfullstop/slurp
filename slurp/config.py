@@ -18,6 +18,11 @@ class DefaultConfig:
     # Temporary storage directory.
     OUTPUT_TEMP: str | None = "/tmp/slurp_tmp"
 
+    # Live event (SSE) stream settings
+    ## Send a keepalive comment to connected clients after this many seconds of silence.
+    ## This stops proxies idling out quiet streams, and lets the server notice clients that have gone away.
+    SSE_KEEPALIVE_SECONDS: int = 15
+
     # Purger settings - The purger has two levels, PURGE and PRUNE.
     ## Purged events have their output file removed from the filesystem.
     ## Purge after this many hours:
